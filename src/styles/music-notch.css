@@ -522,7 +522,10 @@ html.dark .music-notch-track-picker option {
   .music-notch {
     --notch-mobile-top: calc((var(--header-height) - 2rem) / 2 + 0.5rem);
     top: var(--notch-mobile-top);
-    width: calc(100vw - 1rem);
+    right: 1rem;
+    left: auto;
+    width: 2.75rem;
+    transform: none;
   }
 
   html.snap-landing .music-notch {
@@ -531,29 +534,46 @@ html.dark .music-notch-track-picker option {
   }
 
   .music-notch-trigger {
-    width: calc(100vw - 2rem);
+    right: 0;
+    left: auto;
+    width: 2.75rem;
     min-width: 0;
-    min-height: 2rem;
+    min-height: 2.75rem;
+    padding: 0;
+    transform: none;
+  }
+
+  .music-notch-current-lyric {
+    display: none;
+  }
+
+  .music-notch-dock-content.has-lyric .music-notch-equalizer {
+    left: 50%;
   }
 
   .music-notch-panel {
     top: calc(0.5rem - var(--notch-mobile-top));
+    right: 0;
+    left: auto;
+    width: min(26rem, calc(100vw - 2rem));
     border-radius: 1.15rem;
+    transform: translateY(-0.5rem) scale(0.97);
   }
 
   .music-notch.is-open .music-notch-panel {
     max-height: calc(100dvh - 1rem);
+    transform: translateY(0) scale(1);
   }
 
   .music-notch-content {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.85rem;
-    padding: 1rem 0.85rem 0.75rem;
+    gap: 0.6rem;
+    padding: 0.75rem 0.7rem 0.6rem;
   }
 
   .music-notch-art {
-    width: 4rem;
-    height: 4rem;
+    width: 3.25rem;
+    height: 3.25rem;
   }
 
   .music-notch-track-picker {
@@ -564,11 +584,19 @@ html.dark .music-notch-track-picker option {
   .music-notch-controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.35rem;
+    gap: 0.2rem;
+    margin-top: 0.45rem;
   }
 
   .music-notch-controls button {
+    width: 2.25rem;
+    height: 2.25rem;
     justify-self: center;
+  }
+
+  .music-notch-controls .music-notch-play {
+    width: 2.55rem;
+    height: 2.55rem;
   }
 
   .music-notch-controls > button:nth-child(1) {
@@ -601,14 +629,30 @@ html.dark .music-notch-track-picker option {
   }
 
   .music-notch-lyrics {
-    padding: 0.85rem 0.2rem 0.1rem;
+    padding: 0.55rem 0.2rem 0.1rem;
     border-top: 1px solid var(--notch-line);
     border-left: 0;
   }
 
+  .music-notch-lyrics-heading {
+    margin-bottom: 0.55rem;
+  }
+
   .music-notch-lyric-lines,
   .music-notch-lyrics-empty {
-    min-height: 5rem;
+    min-height: 3.5rem;
+  }
+
+  .music-notch-lyric-lines {
+    gap: 0.25rem;
+  }
+
+  .music-notch-lyric-lines p {
+    font-size: 0.78rem;
+  }
+
+  .music-notch-lyric-lines p.is-current {
+    font-size: 0.9rem;
   }
 }
 

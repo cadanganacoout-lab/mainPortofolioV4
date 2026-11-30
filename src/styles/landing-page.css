@@ -295,13 +295,12 @@ html.snap-landing .landing-contact-footer {
 }
 
 @media (max-width: 767px) {
-  .home-section {
-    border-bottom: 0;
+  .landing-section {
     background: transparent;
   }
 
-  .about-teaser-section {
-    background: transparent;
+  .home-section {
+    border-bottom: 0;
   }
 
   .landing-section-inner {

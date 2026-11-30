@@ -68,6 +68,7 @@ function MusicNotch() {
     musicOn,
     seekTo,
     selectedTrack,
+    startMusic,
     setIsMuted,
     setMusicOn,
     setSelectedTrack,
@@ -363,7 +364,9 @@ function MusicNotch() {
                 type="button"
                 className="music-notch-play"
                 aria-label={musicOn ? "Pause music" : "Play music"}
-                onClick={() => setMusicOn((playing) => !playing)}
+                onClick={() =>
+                  musicOn ? setMusicOn(false) : void startMusic()
+                }
               >
                 {musicOn ? (
                   <Pause size={17} fill="currentColor" />

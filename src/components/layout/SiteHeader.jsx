@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Menu, MoonStar, SunMedium, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { navItems } from "../../data/portfolio";
+import { useMusicPlayer } from "../../context/MusicPlayerContext";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import BrandLogo from "../shared/BrandLogo";
 
@@ -10,6 +11,10 @@ const sectionIdsByPath = {
   "/about": ["about", "journey", "milestones"],
   "/projects": ["projects"],
 };
+const visualizerLevels = [
+  100, 72, 81, 64, 56, 76, 48, 69, 84, 92, 78, 64, 88, 96, 82, 72,
+  60, 44, 58, 76, 52, 48, 66, 54, 72, 84, 68, 56, 74, 62, 46, 34,
+];
 
 function getNavigationHref(item, pathname) {
   if (item.section === "journey" || item.section === "milestones") {
@@ -41,6 +46,8 @@ function SiteHeader({ showSidebar = true }) {
             item.section !== "journey" && item.section !== "milestones",
         );
   const activeSection = useActiveSection(sectionIds);
+  const { audioAnalyser, isMuted, musicOn } = useMusicPlayer();
+  const isMusicPlaying = musicOn && !isMuted;
   const [darkMode, setDarkMode] = useState(() => {
     try {
       const savedTheme = window.localStorage.getItem("gilang-portfolio-theme");
@@ -55,6 +62,59 @@ function SiteHeader({ showSidebar = true }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileMenuRef = useRef(null);
   const mobileMenuTriggerRef = useRef(null);
+  const visualizerRef = useRef(null);
+
+  useEffect(() => {
+    const visualizer = visualizerRef.current;
+    const bars = visualizer?.querySelectorAll(
+      ".section-rail-visualizer-bars i",
+    );
+    if (
+      !isMusicPlaying ||
+      !audioAnalyser ||
+      !bars?.length ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return undefined;
+    }
+
+    const frequencyData = new Uint8Array(audioAnalyser.frequencyBinCount);
+    const smoothedScales = new Float32Array(bars.length);
+    let animationFrame;
+
+    const updateVisualizer = () => {
+      audioAnalyser.getByteFrequencyData(frequencyData);
+      bars.forEach((bar, index) => {
+        const frequencyIndex = Math.round(
+          ((bars.length - index - 1) / (bars.length - 1)) *
+            (frequencyData.length - 1),
+        );
+        const upperBarBoost = Math.max(0, 1 - index / (bars.length * 0.5));
+        const magnitude = Math.min(
+          1,
+          (frequencyData[frequencyIndex] / 255) * (1 + upperBarBoost * 2.5),
+        );
+        const targetScale = 0.04 + Math.pow(magnitude, 0.72) * 0.96;
+        const currentScale = smoothedScales[index] || 0.04;
+        const response = targetScale > currentScale ? 0.72 : 0.34;
+        const nextScale =
+          currentScale + (targetScale - currentScale) * response;
+
+        smoothedScales[index] = nextScale;
+        bar.style.setProperty("--visualizer-audio-scale", nextScale.toFixed(3));
+      });
+      animationFrame = window.requestAnimationFrame(updateVisualizer);
+    };
+
+    updateVisualizer();
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      bars.forEach((bar) =>
+        bar.style.removeProperty("--visualizer-audio-scale"),
+      );
+    };
+  }, [audioAnalyser, isMusicPlaying]);
+
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
     document.documentElement.style.colorScheme = darkMode ? "dark" : "light";
@@ -260,6 +320,24 @@ function SiteHeader({ showSidebar = true }) {
               <strong>{item.label}</strong>
             </Link>
           ))}
+          <div
+            ref={visualizerRef}
+            className={`section-rail-visualizer${isMusicPlaying ? " is-playing" : ""}`}
+            role="img"
+            aria-label={isMusicPlaying ? "Music playing" : "Music paused"}
+          >
+            <span className="section-rail-visualizer-line" aria-hidden="true" />
+            <span className="section-rail-visualizer-bars" aria-hidden="true">
+              {visualizerLevels.map((level, index) => (
+                <i
+                  key={index}
+                  style={{
+                    "--visualizer-level": `${level}%`,
+                  }}
+                />
+              ))}
+            </span>
+          </div>
         </nav>
       )}
 

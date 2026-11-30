@@ -80,7 +80,9 @@ export function MusicPlayerProvider({ children }) {
   const [selectedTrack, setSelectedTrack] = useState(musicTracks[0]);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [audioAnalyser, setAudioAnalyser] = useState(null);
   const audioRef = useRef(null);
+  const audioContextRef = useRef(null);
 
   const seekTo = (time) => {
     const audio = audioRef.current;
@@ -91,6 +93,45 @@ export function MusicPlayerProvider({ children }) {
     const nextTime = Math.min(Math.max(time, 0), audio.duration);
     audio.currentTime = nextTime;
     setCurrentTime(nextTime);
+  };
+
+  const startMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const AudioContextConstructor =
+      window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+      setMusicOn(true);
+      return;
+    }
+
+    try {
+      let audioContext = audioContextRef.current;
+      if (!audioContext) {
+        audioContext = new AudioContextConstructor();
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.minDecibels = -96;
+        analyser.maxDecibels = -28;
+        analyser.smoothingTimeConstant = 0.52;
+
+        const source = audioContext.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(audioContext.destination);
+
+        audioContextRef.current = audioContext;
+        setAudioAnalyser(analyser);
+      }
+
+      if (audioContext.state !== "running") {
+        await audioContext.resume();
+      }
+      setMusicOn(true);
+    } catch (error) {
+      console.error("Failed to initialize audio playback analysis", error);
+      setMusicOn(false);
+    }
   };
 
   useEffect(() => {
@@ -117,10 +158,12 @@ export function MusicPlayerProvider({ children }) {
       value={{
         currentTime,
         duration,
+        audioAnalyser,
         isMuted,
         musicOn,
         seekTo,
         selectedTrack,
+        startMusic,
         setIsMuted,
         setMusicOn,
         setSelectedTrack,
