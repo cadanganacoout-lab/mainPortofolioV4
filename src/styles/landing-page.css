@@ -29,6 +29,8 @@ html.snap-landing .landing-contact-footer {
 }
 
 .home-section {
+  min-height: 100svh;
+  padding-top: var(--header-height);
   background:
     radial-gradient(
       circle at 84% 18%,
@@ -42,6 +44,7 @@ html.snap-landing .landing-contact-footer {
       color-mix(in srgb, var(--color-surface) 80%, transparent) 90%,
       color-mix(in srgb, var(--color-surface-tertiary) 80%, transparent) 100%
     );
+  border-bottom: 0;
 }
 
 .home-layout {
@@ -101,12 +104,10 @@ html.snap-landing .landing-contact-footer {
   justify-self: center;
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 47% 47% 1.4rem 1.4rem;
-  background:
-    linear-gradient(150deg, color-mix(in srgb, var(--color-surface-accent) 70%, transparent), transparent 58%),
-    var(--color-surface-secondary);
-  box-shadow: 0 2rem 5rem var(--shadow);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .home-portrait img {
@@ -288,8 +289,20 @@ html.snap-landing .landing-contact-footer {
     grid-template-columns: minmax(0, 1.1fr) minmax(17rem, 0.7fr);
   }
 
+  .home-section .landing-section-inner {
+    height: calc(100svh - var(--header-height));
+    padding-block: 0;
+  }
+
+  .home-layout {
+    height: 100%;
+  }
+
   .home-portrait {
-    width: min(100%, 28rem);
+    width: auto;
+    height: calc(100svh - var(--header-height));
+    aspect-ratio: 4 / 5;
+    align-self: end;
     justify-self: end;
   }
 }
@@ -300,22 +313,28 @@ html.snap-landing .landing-contact-footer {
   }
 
   .home-section {
+    min-height: 100svh;
     border-bottom: 0;
   }
 
-  .landing-section-inner {
-    padding-block: clamp(2rem, 6svh, 3.5rem);
+  .home-section .landing-section-inner {
+    height: calc(100svh - var(--header-height));
+    padding-block: 0;
     padding-inline: clamp(1rem, 6vw, 2rem);
   }
 
   .home-layout {
+    height: 100%;
     gap: clamp(1rem, 3svh, 1.5rem);
     padding-top: clamp(2.25rem, 5svh, 3rem);
     padding-bottom: 0;
   }
 
   .home-portrait {
-    width: min(68%, 18rem);
+    width: min(68vw, 20rem);
+    height: calc(100svh - var(--header-height));
+    aspect-ratio: auto;
+    align-self: end;
     justify-self: end;
   }
 
@@ -350,7 +369,7 @@ html.snap-landing .landing-contact-footer {
 
   .home-portrait {
     width: auto;
-    height: min(34svh, 15rem);
+    height: calc(100svh - var(--header-height));
   }
 }
 
