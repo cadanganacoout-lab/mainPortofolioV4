@@ -1,0 +1,1088 @@
+html.experience-b1 {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
+  scroll-snap-type: none;
+  overflow-x: clip !important;
+  background: #fafafa;
+  color: #121212;
+}
+
+html.experience-b1 body {
+  overflow-x: clip !important;
+  background: #fafafa;
+  color: #121212;
+  font-family: "Plus Jakarta Sans", "Instrument Sans", system-ui, sans-serif;
+}
+
+html.experience-b1 body::before,
+html.experience-b1 body::after {
+  display: none;
+}
+
+html.experience-b1 section[id],
+html.experience-b1 main[id] {
+  scroll-margin-top: 1rem;
+}
+
+html.experience-b1 ::selection {
+  background: #000;
+  color: #fff;
+}
+
+body.experience-transitioning {
+  overflow: hidden;
+}
+
+.b1-experience {
+  position: relative;
+  overflow-x: clip;
+  background: #fafafa;
+  color: #121212;
+  font-family: "Plus Jakarta Sans", "Instrument Sans", system-ui, sans-serif;
+}
+
+.b1-experience *,
+.b1-transition * {
+  box-sizing: border-box;
+}
+
+.b1-experience a:focus-visible,
+.b1-experience button:focus-visible,
+.b1-modal-backdrop button:focus-visible,
+.b1-modal-backdrop a:focus-visible,
+.b1-modal-backdrop input:focus-visible,
+.b1-modal-backdrop select:focus-visible,
+.b1-modal-backdrop textarea:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.b1-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.b1-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================
+   EDITORIAL HERO TITLE & METALLIC SHADERS
+   ============================================================ */
+.b1-hero-title {
+  filter: blur(22px);
+  transition:
+    filter 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: filter;
+}
+
+.b1-hero-title.b1-hero-title-active {
+  filter: blur(0px);
+}
+
+.b1-hero-word {
+  display: inline-block;
+  opacity: 0;
+  transition:
+    opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.b1-hero-word-left {
+  transform: translateX(clamp(-2.75rem, -3vw, -1rem));
+  transition-delay: 80ms;
+}
+
+.b1-hero-word-right {
+  transform: translateX(clamp(1rem, 3vw, 2.75rem));
+  transition-delay: 220ms;
+}
+
+.b1-hero-word-bottom {
+  transform: translateY(1.25rem);
+  transition-delay: 360ms;
+}
+
+.b1-hero-title-active .b1-hero-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.b1-metallic-title {
+  display: inline-block;
+  background: linear-gradient(
+    180deg,
+    #1a1a1a 0%,
+    #4a4a4a 35%,
+    #8e8e8e 60%,
+    #bdbdbd 85%,
+    #e5e5e5 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.b1-footer-metallic-title {
+  background: linear-gradient(180deg, #ffffff 0%, #a8a8a8 50%, #444444 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: filter 0.3s ease;
+}
+
+.b1-footer-metallic-title:hover {
+  filter: brightness(1.2);
+}
+
+.b1-hero-portrait-mask {
+  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+}
+
+.b1-circle-btn {
+  border: 1px solid #d1d1d1;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.b1-circle-btn:hover {
+  border-color: #000;
+  transform: scale(1.08);
+  background-color: #f0f0f0;
+}
+
+/* ============================================================
+   EXPERIENCE HORIZONTAL SPATIAL CANVAS
+   ============================================================ */
+.b1-exp-horizontal-stage {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.b1-exp-panel {
+  will-change: transform, opacity;
+}
+
+.b1-exp-date-bg {
+  will-change: transform;
+}
+
+@keyframes b1ExpLivingFlow {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.b1-exp-living-flow {
+  animation: b1ExpLivingFlow 4.5s ease-in-out infinite;
+}
+
+/* ============================================================
+   ACCORDION PILL ROWS (SKILLS & CAPABILITIES)
+   ============================================================ */
+.b1-accordion-content {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-height 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease,
+    margin 0.3s ease;
+}
+
+.b1-accordion-item.is-active .b1-accordion-content {
+  max-height: 360px;
+  opacity: 1;
+  margin-top: 1rem;
+}
+
+/* ============================================================
+   FOOTER BLURRY-UPWARD REVEAL
+   ============================================================ */
+.b1-footer-reveal-item {
+  opacity: 0;
+  transform: translateY(42px);
+  filter: blur(14px);
+  transition:
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, filter, opacity;
+}
+
+.b1-footer.is-active .b1-footer-reveal-item {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0px);
+}
+
+.b1-footer.is-active .b1-footer-delay-1 {
+  transition-delay: 0.05s;
+}
+.b1-footer.is-active .b1-footer-delay-2 {
+  transition-delay: 0.15s;
+}
+.b1-footer.is-active .b1-footer-delay-3 {
+  transition-delay: 0.2s;
+}
+.b1-footer.is-active .b1-footer-delay-4 {
+  transition-delay: 0.25s;
+}
+.b1-footer.is-active .b1-footer-delay-5 {
+  transition-delay: 0.3s;
+}
+.b1-footer.is-active .b1-footer-delay-6 {
+  transition-delay: 0.35s;
+}
+.b1-footer.is-active .b1-footer-delay-7 {
+  transition-delay: 0.45s;
+}
+
+/* ============================================================
+   MUSIC NOTCH POSITIONING IN B1
+   ============================================================ */
+html.experience-b1 .music-notch {
+  --notch-foreground: #f5f5f4;
+  --notch-muted: #a3a3a3;
+  --notch-accent: #f5f5f4;
+  --notch-line: rgb(255 255 255 / 20%);
+  --notch-range-track: rgb(255 255 255 / 24%);
+  --notch-shadow: rgb(0 0 0 / 45%);
+  --notch-control-fill: #f5f5f4;
+  --notch-control-text: #111111;
+  --notch-control-surface: rgb(255 255 255 / 8%);
+  --notch-thumb-border: #111111;
+  top: auto;
+  right: 1rem;
+  bottom: 1rem;
+  left: auto;
+  width: 3.2rem;
+  transform: translate(var(--notch-drag-x, 0px), var(--notch-drag-y, 0px));
+  transition:
+    width 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.experience-b1 .music-notch.has-current-lyric {
+  width: min(var(--notch-lyric-width, 16rem), 32rem, calc(100vw - 2rem));
+}
+
+html.experience-b1 .music-notch.is-settings-open {
+  transform: translate(
+    calc(var(--notch-drag-x, 0px) - 14.75rem),
+    var(--notch-drag-y, 0px)
+  );
+}
+
+html.experience-b1 .music-notch.is-dragging {
+  transition: none;
+}
+
+html.experience-b1 .music-notch-trigger {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 3.2rem;
+  min-width: 3.2rem;
+  min-height: 3.2rem;
+  padding: 0;
+  border-color: rgb(255 255 255 / 28%);
+  background: #111;
+  color: #fff;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 28%);
+  transform: none;
+}
+
+html.experience-b1 .music-notch.has-current-lyric .music-notch-trigger {
+  width: 100%;
+  min-width: 0;
+  padding: 0 0.9rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+html.experience-b1 .music-notch.is-dragging .music-notch-trigger {
+  cursor: grabbing;
+}
+
+html.experience-b1 .music-notch-panel {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: min(28rem, calc(100vw - 2rem));
+  background: rgb(17 17 17 / 94%);
+  transform: translateY(0.5rem) scale(0.97);
+}
+
+html.experience-b1 .music-notch-panel-b1 {
+  cursor: grab;
+  touch-action: none;
+}
+
+html.experience-b1 .music-notch.is-dragging .music-notch-panel-b1 {
+  cursor: grabbing;
+}
+
+html.experience-b1 .music-notch-track-picker option {
+  background: #171717;
+  color: #f5f5f4;
+}
+
+html.experience-b1 .music-notch.is-open .music-notch-panel {
+  overflow: visible;
+}
+
+html.experience-b1 .music-notch-b1-content {
+  display: block;
+  padding: 1rem 1.1rem 0.95rem;
+}
+
+html.experience-b1 .music-notch-b1-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+html.experience-b1 .music-notch-drag-handle {
+  min-width: 0;
+  flex: 1 1 auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+html.experience-b1 .music-notch-drag-handle:focus-visible {
+  border-radius: 0.5rem;
+  outline: 2px solid var(--notch-foreground);
+  outline-offset: 4px;
+}
+
+html.experience-b1 .music-notch.is-dragging .music-notch-drag-handle {
+  cursor: grabbing;
+}
+
+html.experience-b1 .music-notch-b1-content .music-notch-art {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+html.experience-b1 .music-notch-b1-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+html.experience-b1 .music-notch-b1-actions button,
+html.experience-b1 .music-notch-settings-heading button {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--notch-muted);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+html.experience-b1 .music-notch-b1-actions button:hover,
+html.experience-b1 .music-notch-settings-heading button:hover {
+  border-color: var(--notch-line);
+  background: rgb(255 255 255 / 8%);
+  color: var(--notch-foreground);
+}
+
+html.experience-b1 .music-notch-b1-actions button:nth-child(2) {
+  color: var(--notch-foreground);
+}
+
+html.experience-b1 .music-notch-b1-actions .music-notch-b1-settings-trigger {
+  margin-left: 0.25rem;
+}
+
+html.experience-b1 .music-notch-b1-lyrics {
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--notch-line);
+}
+
+html.experience-b1 .music-notch-b1-lyrics .music-notch-lyrics-heading {
+  margin-bottom: 0.55rem;
+}
+
+html.experience-b1 .music-notch-b1-lyrics .music-notch-lyric-lines {
+  min-height: 6.2rem;
+  gap: 0.3rem;
+}
+
+html.experience-b1 .music-notch-b1-lyrics .music-notch-lyric-lines p {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  opacity: 0.5;
+}
+
+html.experience-b1 .music-notch-b1-lyrics .music-notch-lyric-lines p.is-current {
+  color: var(--notch-foreground);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 700;
+  opacity: 1;
+}
+
+html.experience-b1 .music-notch-b1-lyrics .music-notch-lyric-lines p.is-next {
+  opacity: 0.72;
+}
+
+html.experience-b1 .music-notch-settings {
+  position: absolute;
+  z-index: 2;
+  right: auto;
+  bottom: 0;
+  left: calc(100% + 0.75rem);
+  width: 14rem;
+  max-height: min(22rem, calc(100dvh - 1rem));
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--notch-line);
+  border-radius: 1rem;
+  background: rgb(17 17 17 / 96%);
+  box-shadow: 0 22px 65px var(--notch-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-0.5rem) scale(0.98);
+  visibility: hidden;
+  transition:
+    opacity 160ms ease,
+    transform 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+html.experience-b1 .music-notch-settings.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+  visibility: visible;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 0s;
+}
+
+html.experience-b1 .music-notch-settings-heading,
+html.experience-b1 .music-notch-setting-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+html.experience-b1 .music-notch-settings-heading {
+  margin-bottom: 1rem;
+}
+
+html.experience-b1 .music-notch-settings-heading h2 {
+  margin: 0;
+  color: var(--notch-foreground);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+html.experience-b1 .music-notch-settings-heading button {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+html.experience-b1 .music-notch-setting {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+html.experience-b1 .music-notch-setting-label {
+  color: var(--notch-muted);
+  font-size: 0.7rem;
+}
+
+html.experience-b1 .music-notch-setting input {
+  width: 100%;
+  height: 0.35rem;
+  margin: 0;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--notch-accent) 0 var(--music-seek-progress, var(--music-volume-progress, 0%)),
+    var(--notch-range-track) var(--music-seek-progress, var(--music-volume-progress, 0%)) 100%
+  );
+  cursor: pointer;
+}
+
+html.experience-b1 .music-notch-setting input::-webkit-slider-thumb {
+  width: 0.8rem;
+  height: 0.8rem;
+  appearance: none;
+  border: 2px solid var(--notch-thumb-border);
+  border-radius: 50%;
+  background: var(--notch-accent);
+  box-shadow: 0 0 0 1px var(--notch-accent);
+}
+
+html.experience-b1 .music-notch-setting input::-moz-range-thumb {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--notch-thumb-border);
+  border-radius: 50%;
+  background: var(--notch-accent);
+  box-shadow: 0 0 0 1px var(--notch-accent);
+}
+
+html.experience-b1 .music-notch-settings .music-notch-track-picker {
+  display: block;
+  margin-top: 1rem;
+}
+
+html.experience-b1 .music-notch.is-open .music-notch-panel {
+  transform: translateY(0) scale(1);
+}
+
+html.experience-b1 .music-notch.is-open .music-notch-trigger {
+  transform: translateY(110%) scale(0.97);
+}
+
+@media (max-width: 860px) {
+  html.experience-b1 .music-notch.is-settings-open {
+    transform: translate(
+      var(--notch-drag-x, 0px),
+      var(--notch-drag-y, 0px)
+    );
+  }
+
+  html.experience-b1 .music-notch-settings {
+    right: 0;
+    bottom: calc(100% + 0.75rem);
+    left: auto;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+
+  html.experience-b1 .music-notch-settings.is-visible {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  html.experience-b1 .music-notch {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    width: 2.8rem;
+  }
+
+  html.experience-b1 .music-notch-trigger {
+    width: 2.8rem;
+    min-width: 2.8rem;
+    min-height: 2.8rem;
+  }
+}
+
+html.experience-b1 .b1-contact-footer {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.5rem, 1.2vw, 1rem);
+  border-top-color: transparent;
+  background: #f5f5f2;
+}
+
+html.experience-b1 .b1-contact-footer::before {
+  inset: 0;
+  height: 100%;
+  filter: grayscale(1) blur(5px);
+  opacity: 0.22;
+  transform: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+html.experience-b1 .b1-contact-footer::after {
+  inset: 0;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    rgb(245 245 242 / 84%),
+    rgb(245 245 242 / 68%)
+  );
+}
+
+.b1-contact-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.b1-contact-panel {
+  display: grid;
+  min-height: calc(100dvh - clamp(1.5rem, 3.6vw, 3.5rem));
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  overflow: hidden;
+  padding: clamp(1.25rem, 3vw, 2.75rem) clamp(1.25rem, 4vw, 4rem);
+  border: 1px solid rgb(18 18 18 / 12%);
+  border-radius: 0.55rem;
+  background: #f8f8f5;
+  color: #121212;
+  box-shadow: none;
+}
+
+.b1-contact-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  color: #444;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.b1-contact-topbar a {
+  width: fit-content;
+  color: #121212;
+  text-decoration: none;
+}
+
+.b1-contact-topbar a:nth-child(2) {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.b1-contact-topbar a:last-child {
+  justify-self: end;
+}
+
+.b1-contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(2.5rem, 7vw, 7rem);
+  padding: clamp(3rem, 8vh, 6rem) clamp(0rem, 2vw, 2rem);
+}
+
+.b1-contact-intro h2 {
+  max-width: 11ch;
+  margin: 0;
+  color: #121212;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.8rem, 5.7vw, 5.8rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.03;
+}
+
+.b1-contact-intro p {
+  max-width: 26rem;
+  margin: 1.5rem 0 0;
+  color: #5f5f5a;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.b1-contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+}
+
+.b1-contact-socials a {
+  display: grid;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #d2d2ce;
+  border-radius: 50%;
+  color: #171717;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.b1-contact-socials a:hover {
+  border-color: #121212;
+  background: #121212;
+  color: #fff;
+}
+
+.b1-contact-aside {
+  display: grid;
+  align-content: center;
+  gap: clamp(1.75rem, 4vh, 3rem);
+}
+
+.b1-contact-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.b1-contact-info h3 {
+  margin: 0 0 0.65rem;
+  color: #171717;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.b1-contact-info a {
+  display: block;
+  width: fit-content;
+  color: #5f5f5a;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.b1-contact-info a:hover,
+.b1-contact-whatsapp:hover {
+  color: #121212;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.b1-contact-form {
+  gap: 0.15rem;
+  margin: 0;
+}
+
+.b1-contact-form .contact-form-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.15rem;
+}
+
+.b1-contact-form .contact-field {
+  gap: 0;
+}
+
+.b1-contact-form input,
+.b1-contact-form textarea {
+  min-height: 3.2rem;
+  padding: 0.9rem 0.4rem;
+  border: 0;
+  border-bottom: 1px solid #777772;
+  border-radius: 0;
+  background: transparent;
+  color: #121212;
+  font: inherit;
+}
+
+.b1-contact-form textarea {
+  min-height: 3.5rem;
+  max-height: 9rem;
+  resize: none;
+}
+
+.b1-contact-form input::placeholder,
+.b1-contact-form textarea::placeholder {
+  color: #666660;
+  opacity: 1;
+}
+
+.b1-contact-form input:focus,
+.b1-contact-form textarea:focus {
+  border-color: #121212;
+  outline: 2px solid #121212;
+  outline-offset: 3px;
+}
+
+.b1-contact-form .form-status {
+  margin-top: 1rem;
+  border-color: #c9c9c4;
+  border-radius: 0.35rem;
+  background: #fff;
+  color: #222;
+}
+
+.b1-contact-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.b1-contact-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #555550;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+html.experience-b1 .b1-contact-panel .button-primary {
+  min-height: 2.85rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 0.35rem;
+  background: #121212;
+  color: #fff;
+  box-shadow: none;
+}
+
+html.experience-b1 .b1-contact-panel .button-primary:hover {
+  background: #333;
+  color: #fff;
+}
+
+.b1-contact-topbar a:focus-visible,
+.b1-contact-socials a:focus-visible,
+.b1-contact-info a:focus-visible,
+.b1-contact-whatsapp:focus-visible,
+.b1-contact-form .button-primary:focus-visible {
+  outline: 2px solid #121212;
+  outline-offset: 4px;
+}
+
+@media (max-width: 850px) {
+  .b1-contact-panel {
+    min-height: 0;
+  }
+
+  .b1-contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.75rem;
+    padding: 3rem 0 0.5rem;
+  }
+
+  .b1-contact-intro h2 {
+    max-width: 14ch;
+    font-size: clamp(2.8rem, 9vw, 4.5rem);
+  }
+
+  .b1-contact-socials {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  html.experience-b1 .b1-contact-footer {
+    align-items: flex-start;
+    padding: 0.5rem;
+  }
+
+  .b1-contact-panel {
+    padding: 1.1rem 1rem 1.5rem;
+  }
+
+  .b1-contact-topbar {
+    gap: 0.4rem;
+    font-size: 0.56rem;
+  }
+
+  .b1-contact-topbar a:nth-child(2) {
+    font-size: 0.9rem;
+  }
+
+  .b1-contact-layout {
+    gap: 2.25rem;
+    padding-top: 3rem;
+  }
+
+  .b1-contact-info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .b1-contact-form-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ============================================================
+   A1 -> B1 LOADING TRANSITION OVERLAY
+   ============================================================ */
+.b1-transition {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+}
+
+.b1-transition-cover {
+  animation: b1-transition-cover 420ms ease-in forwards;
+}
+
+.b1-transition-loading {
+  opacity: 1;
+}
+
+.b1-transition-blackout {
+  animation: b1-transition-fade 260ms ease-out both;
+}
+
+.b1-transition-reveal {
+  animation: b1-transition-open 900ms cubic-bezier(0.72, 0, 0.28, 1) both;
+}
+
+.b1-transition-loader {
+  width: clamp(2.5rem, 5vw, 3.5rem);
+  aspect-ratio: 1;
+  border: 3px solid rgb(255 255 255 / 28%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: b1-transition-spin 800ms linear infinite;
+}
+
+@keyframes b1-transition-cover {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes b1-transition-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes b1-transition-open {
+  from {
+    clip-path: circle(150vmax at 50% 50%);
+  }
+  to {
+    clip-path: circle(0 at 50% 50%);
+  }
+}
+
+@keyframes b1-transition-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION SUPPORT
+   ============================================================ */
+.b1-experience.is-reduced-motion .b1-hero-title,
+.b1-experience.is-reduced-motion .b1-footer-reveal-item {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+.b1-experience.is-reduced-motion .b1-hero-title .b1-hero-word {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.b1-experience.is-reduced-motion .b1-journey-section {
+  height: auto !important;
+}
+
+.b1-experience.is-reduced-motion .b1-exp-sticky-viewport {
+  position: relative !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.b1-experience.is-reduced-motion .b1-exp-horizontal-stage {
+  flex-direction: column !important;
+  width: 100% !important;
+  transform: none !important;
+}
+
+.b1-experience.is-reduced-motion .b1-exp-panel {
+  width: 100% !important;
+  padding-top: 4rem !important;
+  padding-bottom: 4rem !important;
+}
+
+.b1-experience.is-reduced-motion .b1-exp-living-flow {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.experience-b1 {
+    scroll-behavior: auto;
+  }
+
+  .b1-hero-title,
+  .b1-footer-reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .b1-hero-title .b1-hero-word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .b1-journey-section {
+    height: auto !important;
+  }
+
+  .b1-exp-sticky-viewport {
+    position: relative !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .b1-exp-horizontal-stage {
+    flex-direction: column !important;
+    width: 100% !important;
+    transform: none !important;
+  }
+
+  .b1-exp-panel {
+    width: 100% !important;
+    padding-top: 4rem !important;
+    padding-bottom: 4rem !important;
+  }
+
+  .b1-exp-living-flow {
+    animation: none !important;
+  }
+
+  .b1-experience *,
+  .b1-transition * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

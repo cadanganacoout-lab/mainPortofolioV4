@@ -171,6 +171,38 @@
   overflow-wrap: anywhere;
 }
 
+.a1-b1-entry {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.35rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.a1-b1-entry:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--page-bg);
+}
+
+.a1-b1-entry:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
 .contact-field {
   display: grid;
   min-width: 0;

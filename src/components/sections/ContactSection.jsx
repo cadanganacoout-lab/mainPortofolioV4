@@ -4,7 +4,13 @@ import { Link } from "react-router-dom";
 import { emailAddress, socialLinks } from "../../data/portfolio";
 import BrandLogo from "../shared/BrandLogo";
 
-function ContactSection() {
+function ContactSection({
+  variant = "landing",
+  onEnterB1,
+  isTransitioning = false,
+  showFooterBar = true,
+}) {
+  const isB1Experience = variant === "b1";
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -13,7 +19,7 @@ function ContactSection() {
   });
   const [status, setStatus] = useState({ type: "idle", message: "" });
   const [copied, setCopied] = useState(false);
-  const [isContactFormOpen, setIsContactFormOpen] = useState(false);
+  const [isContactFormOpen, setIsContactFormOpen] = useState(isB1Experience);
   const formStartedAt = useRef(Date.now());
   const messageFieldRef = useRef(null);
 
@@ -57,6 +63,7 @@ function ContactSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
+          subject: isB1Experience ? "Portfolio inquiry" : formData.subject,
           website: event.currentTarget.elements.website.value,
           formStartedAt: formStartedAt.current,
         }),
@@ -99,35 +106,226 @@ function ContactSection() {
     }
   };
 
+  if (isB1Experience) {
+    return (
+      <section id="contact" className="landing-contact-footer b1-contact-footer">
+        <div className="b1-contact-frame">
+          <div className="b1-contact-panel">
+            <header className="b1-contact-topbar">
+              <span>[Contact]</span>
+              <a href="#b1-top" aria-label="Gilang Faid, back to top">
+                GILANG<span aria-hidden="true">•</span>
+              </a>
+              <a href="#b1-top">[Back to top]</a>
+            </header>
+
+            <div className="b1-contact-layout">
+              <div className="b1-contact-intro">
+                <h2>
+                  Let’s build
+                  <br />
+                  something useful.
+                </h2>
+                <p>
+                  Useful, intuitive digital products built to a professional
+                  standard.
+                </p>
+                <nav
+                  className="b1-contact-socials"
+                  aria-label="Social media"
+                >
+                  {socialLinks.map(({ label, href, icon: Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={label}
+                      title={label}
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                    </a>
+                  ))}
+                </nav>
+              </div>
+
+              <div className="b1-contact-aside">
+                <div className="b1-contact-info">
+                  <div>
+                    <h3>Contact info</h3>
+                    <a href={`mailto:${emailAddress}`}>{emailAddress}</a>
+                  </div>
+                  <div>
+                    <h3>Phone</h3>
+                    <a href="tel:+6288991531800">0889-9153-1800</a>
+                  </div>
+                </div>
+
+                <form
+                  id="contact-submit-form"
+                  className="contact-form b1-contact-form"
+                  onSubmit={handleSubmit}
+                  aria-busy={status.type === "loading"}
+                >
+                  <label className="contact-honeypot" aria-hidden="true">
+                    Leave this field empty
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </label>
+
+                  <div className="contact-form-grid">
+                    <div className="contact-field">
+                      <label className="sr-only" htmlFor="contact-name">
+                        Your name
+                      </label>
+                      <input
+                        id="contact-name"
+                        type="text"
+                        name="name"
+                        autoComplete="name"
+                        maxLength={120}
+                        required
+                        placeholder="Your name"
+                        value={formData.name}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="contact-field">
+                      <label className="sr-only" htmlFor="contact-email">
+                        Your email
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        maxLength={254}
+                        required
+                        placeholder="Email address"
+                        value={formData.email}
+                        onChange={handleChange}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="contact-field">
+                    <label className="sr-only" htmlFor="contact-message">
+                      Message
+                    </label>
+                    <textarea
+                      ref={messageFieldRef}
+                      id="contact-message"
+                      name="message"
+                      rows="2"
+                      maxLength={5000}
+                      required
+                      placeholder="Tell me about your project..."
+                      value={formData.message}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  {status.message && (
+                    <div
+                      className={`form-status form-status-${status.type}`}
+                      role={status.type === "error" ? "alert" : "status"}
+                    >
+                      {status.message}
+                    </div>
+                  )}
+
+                  <div className="b1-contact-form-actions">
+                    <a
+                      href="https://wa.me/6288991531800"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="b1-contact-whatsapp"
+                    >
+                      Message on WhatsApp
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                    <button
+                      type="submit"
+                      className="button-primary"
+                      disabled={status.type === "loading"}
+                    >
+                      {status.type === "loading" ? (
+                        <>
+                          <LoaderCircle
+                            size={16}
+                            className="loading-spinner"
+                          />
+                          Sending...
+                        </>
+                      ) : (
+                        "Send message"
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const SectionElement = isB1Experience ? "section" : "footer";
+
   return (
-    <footer id="contact" className="landing-contact-footer">
+    <SectionElement
+      id="contact"
+      className={`landing-contact-footer${isB1Experience ? " b1-contact-footer" : ""}`}
+    >
       <div className="contact-footer-inner mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="contact-panel reveal">
+        <div
+          className={`contact-panel${isB1Experience ? " b1-contact-panel" : " reveal"}`}
+        >
           <div className="contact-glow" aria-hidden="true" />
           <div className="contact-content">
+            {isB1Experience && (
+              <p className="b1-contact-kicker">Contact</p>
+            )}
             <h2>
-              Let’s
-              <br />
-              <span>connect.</span>
+              {isB1Experience ? (
+                <span>Get in touch</span>
+              ) : (
+                <>
+                  Let’s
+                  <br />
+                  <span>connect.</span>
+                </>
+              )}
             </h2>
 
-            <div className="contact-cta-row">
-              <button
-                type="button"
-                className="button-dark"
-                aria-expanded={isContactFormOpen}
-                aria-controls="contact-message-form"
-                onClick={() => setIsContactFormOpen((isOpen) => !isOpen)}
-              >
-                <Mail size={16} />
-                {isContactFormOpen ? "Close message form" : "Send a message"}
-                <ArrowUpRight size={16} />
-              </button>
-              <button type="button" onClick={handleCopyEmail} className="copy-button copy-button-dark">
-                {copied ? <Check size={15} /> : <Copy size={15} />}
-                {copied ? "Copied" : "Copy email"}
-              </button>
-            </div>
+            {!isB1Experience && (
+              <div className="contact-cta-row">
+                <button
+                  type="button"
+                  className="button-dark"
+                  aria-expanded={isContactFormOpen}
+                  aria-controls="contact-message-form"
+                  onClick={() => setIsContactFormOpen((isOpen) => !isOpen)}
+                >
+                  <Mail size={16} />
+                  {isContactFormOpen ? "Close message form" : "Send a message"}
+                  <ArrowUpRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="copy-button copy-button-dark"
+                >
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  {copied ? "Copied" : "Copy email"}
+                </button>
+              </div>
+            )}
 
             <div
               id="contact-message-form"
@@ -179,18 +377,20 @@ function ContactSection() {
                   </div>
                 </div>
 
-                <div className="contact-field">
-                  <label htmlFor="contact-subject">Subject</label>
-                  <input
-                    id="contact-subject"
-                    type="text"
-                    name="subject"
-                    maxLength={160}
-                    required
-                    value={formData.subject}
-                    onChange={handleChange}
-                  />
-                </div>
+                {!isB1Experience && (
+                  <div className="contact-field">
+                    <label htmlFor="contact-subject">Subject</label>
+                    <input
+                      id="contact-subject"
+                      type="text"
+                      name="subject"
+                      maxLength={160}
+                      required
+                      value={formData.subject}
+                      onChange={handleChange}
+                    />
+                  </div>
+                )}
 
                 <div className="contact-field">
                   <label htmlFor="contact-message">Message</label>
@@ -238,6 +438,17 @@ function ContactSection() {
               <span className="contact-phone">
                 0889-9153-1800 · MESSAGE ONLY
               </span>
+              {onEnterB1 && (
+                <button
+                  type="button"
+                  className="a1-b1-entry"
+                  onClick={onEnterB1}
+                  disabled={isTransitioning}
+                  aria-busy={isTransitioning}
+                >
+                  just kidding, time to get serious
+                </button>
+              )}
             </div>
 
             {isContactFormOpen && (
@@ -272,18 +483,20 @@ function ContactSection() {
           </div>
         </div>
 
-        <div className="contact-footer-bar">
-          <Link to="#home" className="brand-mark brand-mark-small">
-            <BrandLogo />
-            <span>Gilang Faid</span>
-          </Link>
-          <p>Independently made by Gilang Nur Maulida Faid · 2026</p>
-          <Link to="#home" className="back-to-top-link">
-            Back to top <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
+        {showFooterBar && (
+          <div className="contact-footer-bar">
+            <Link to="#home" className="brand-mark brand-mark-small">
+              <BrandLogo />
+              <span>Gilang Faid</span>
+            </Link>
+            <p>Independently made by Gilang Nur Maulida Faid · 2026</p>
+            <Link to="#home" className="back-to-top-link">
+              Back to top <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
       </div>
-    </footer>
+    </SectionElement>
   );
 }
 
