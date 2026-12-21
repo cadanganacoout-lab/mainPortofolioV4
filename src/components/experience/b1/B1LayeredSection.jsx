@@ -13,15 +13,15 @@ const SCRAMBLE_DELAY = 6;
 
 const PANELS = [
   {
-    quote: '"Useful, intuitive."',
+    quote: '"A good study habit is built through consistent practice, not occasional bursts of motivation."',
     background: "#09090B",
   },
   {
-    quote: '"From interface to system."',
+    quote: '"Don’t wish it was easier, wish you were better."',
     background: "#111113",
   },
   {
-    quote: '"Always learning."',
+    quote: '"I want to know everything, even if it takes every quiet night I have."',
     background: "#19191B",
   },
 ];
