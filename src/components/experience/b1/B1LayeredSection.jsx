@@ -59,6 +59,7 @@ function B1LayeredSection({ reducedMotion }) {
     if (!section || reducedMotion) return undefined;
 
     const textLoops = [];
+    const highlightObservers = [];
     const context = gsap.context(() => {
       const panels = section.querySelectorAll(".b1-layered-panel");
 
@@ -166,39 +167,32 @@ function B1LayeredSection({ reducedMotion }) {
           };
           textLoops.push(loop);
 
-          ScrollTrigger.create({
-            trigger: panel,
-            start: "top 50%",
-            onEnter: startLoop,
-            onEnterBack: startLoop,
-            onLeaveBack: () => panel.classList.remove("is-open"),
-            onRefresh: (trigger) => {
-              if (trigger.isActive || trigger.progress > 0) {
-                panel.classList.add("is-open");
-              } else {
+          const highlightObserver = new IntersectionObserver(
+            ([entry]) => {
+              if (entry.intersectionRatio >= 0.5) {
+                startLoop();
+                const panelTop = entry.boundingClientRect.top;
+                if (Math.abs(panelTop) > 2) {
+                  window.scrollTo({
+                    top: window.scrollY + panelTop,
+                    behavior: "smooth",
+                  });
+                }
+              } else if (entry.boundingClientRect.top >= 0) {
                 panel.classList.remove("is-open");
               }
             },
-          });
+            { threshold: [0, 0.5] },
+          );
+          highlightObserver.observe(panel);
+          highlightObservers.push(highlightObserver);
         }
-      });
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "bottom bottom",
-        snap: {
-          snapTo: 1 / (panels.length - 1),
-          delay: 0.1,
-          duration: 0.35,
-          ease: "power2.out",
-          inertia: false,
-        },
       });
     }, section);
 
     ScrollTrigger.refresh();
     return () => {
+      highlightObservers.forEach((observer) => observer.disconnect());
       textLoops.forEach((loop) => {
         loop.active = false;
         loop.tween?.kill();

@@ -90,7 +90,14 @@ body.experience-transitioning {
   );
 }
 
+.b1-approach-transition-track {
+  position: relative;
+  height: 200dvh;
+}
+
 .b1-approach-transition {
+  position: sticky;
+  top: 0;
   height: 100dvh;
   min-height: 36rem;
   background: linear-gradient(
@@ -213,7 +220,6 @@ body.experience-transitioning {
 .b1-layered-section {
   position: relative;
   isolation: isolate;
-  background: #09090b;
   color: #f7f7f4;
 }
 

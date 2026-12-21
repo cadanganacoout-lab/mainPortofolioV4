@@ -341,7 +341,9 @@ function B1Experience({
           <div className="b1-milestone-transition" aria-hidden="true" />
           <B1MilestonesSection reducedMotion={prefersReducedMotion} />
         </div>
-        <div className="b1-approach-transition" aria-hidden="true" />
+        <div className="b1-approach-transition-track">
+          <div className="b1-approach-transition" aria-hidden="true" />
+        </div>
         <B1LayeredSection reducedMotion={prefersReducedMotion} />
         <B1SkillsSection reducedMotion={prefersReducedMotion} />
         <ContactSection variant="b1" showFooterBar={false} />
