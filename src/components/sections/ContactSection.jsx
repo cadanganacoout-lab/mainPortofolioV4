@@ -6,8 +6,6 @@ import BrandLogo from "../shared/BrandLogo";
 
 function ContactSection({
   variant = "landing",
-  onEnterB1,
-  isTransitioning = false,
   showFooterBar = true,
 }) {
   const isB1Experience = variant === "b1";
@@ -438,17 +436,6 @@ function ContactSection({
               <span className="contact-phone">
                 0889-9153-1800 · MESSAGE ONLY
               </span>
-              {onEnterB1 && (
-                <button
-                  type="button"
-                  className="a1-b1-entry"
-                  onClick={onEnterB1}
-                  disabled={isTransitioning}
-                  aria-busy={isTransitioning}
-                >
-                  just kidding, time to get serious
-                </button>
-              )}
             </div>
 
             {isContactFormOpen && (

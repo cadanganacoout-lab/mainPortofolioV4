@@ -18,7 +18,7 @@ function ProjectsPage() {
       <main id="main-content" className="detail-main" tabIndex="-1">
         <section id="projects" className="detail-hero projects-page-hero">
           <div className="detail-hero-copy reveal">
-            <p className="eyebrow">SELECTED WORK / 2023—2026</p>
+            <p className="eyebrow">SELECTED WORK / 2025—2026</p>
             <h1>
               Things I’ve
               <br />

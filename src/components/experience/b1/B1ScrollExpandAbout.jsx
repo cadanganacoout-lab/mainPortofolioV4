@@ -154,6 +154,7 @@ function B1ScrollExpandAbout({ reducedMotion, onOpenContact }) {
       className="relative w-full bg-[#0D0D0D] text-white"
       style={{ minHeight: reducedMotion ? "100dvh" : "200vh" }}
     >
+      <div className="b1-about-transition" aria-hidden="true" />
       <div className="sticky top-0 w-full h-[100dvh] overflow-hidden flex flex-col items-center justify-start z-10">
         <div
           ref={bgImgRef}

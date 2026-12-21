@@ -48,8 +48,9 @@ function B1Hero({ reducedMotion, isRevealed, onSelectSkill }) {
       id="b1-top"
       data-purpose="hero-section"
       aria-labelledby="b1-hero-title"
-      className="relative max-w-[1400px] mx-auto px-6 md:px-14 pt-6 md:pt-12 pb-20 overflow-hidden"
+      className="relative isolate max-w-[1400px] mx-auto px-6 md:px-14 pt-6 md:pt-12 pb-20 bg-[#FAFAFA]"
     >
+      <div className="b1-hero-transition" aria-hidden="true" />
       <div className="text-center w-full mb-6 md:mb-10 relative z-0 select-none">
         <h1
           id="b1-hero-title"

@@ -19,6 +19,7 @@ function B1WorksWheel({
   onSelect,
   reducedMotion,
   clickToExpand = false,
+  scrollDriven = false,
 }) {
   const stageRef = useRef(null);
   const wheelRef = useRef(null);
@@ -43,12 +44,12 @@ function B1WorksWheel({
 
     const last = Math.max(items.length - 1, 0);
     const state = engineRef.current;
-    state.turn = 0;
-    state.target = 0;
+    state.turn = scrollDriven ? 1 : 0;
+    state.target = scrollDriven ? 1 : 0;
     state.active = 0;
-    state.expanded = false;
+    state.expanded = scrollDriven;
     setActive(0);
-    setIsExpanded(false);
+    setIsExpanded(scrollDriven);
 
     let dims = {
       w: stageEl.clientWidth || 800,
@@ -111,6 +112,24 @@ function B1WorksWheel({
     };
     state.to = to;
 
+    const syncFromScroll = () => {
+      if (!scrollDriven) return;
+      const section = stageEl.closest("[data-scroll-driven]");
+      if (!section) return;
+      const scrollRange = section.offsetHeight - window.innerHeight;
+      const progress =
+        scrollRange > 0
+          ? clamp(-section.getBoundingClientRect().top / scrollRange, 0, 1)
+          : 0;
+      to(1 + progress * last);
+    };
+
+    if (scrollDriven) {
+      syncFromScroll();
+      window.addEventListener("scroll", syncFromScroll, { passive: true });
+      window.addEventListener("resize", syncFromScroll, { passive: true });
+    }
+
     let settleTimer = 0;
     const onWheel = (e) => {
       if (clickToExpand) return;
@@ -132,7 +151,7 @@ function B1WorksWheel({
     let startY = 0;
 
     const onPointerDown = (e) => {
-      if (clickToExpand) return;
+      if (clickToExpand || scrollDriven) return;
       pointerDown = true;
       startY = e.clientY;
       state.dragDelta = 0;
@@ -177,6 +196,7 @@ function B1WorksWheel({
     };
 
     const onKeyDown = (e) => {
+      if (scrollDriven) return;
       if (clickToExpand) {
         if (!state.expanded) return;
         const direction =
@@ -282,8 +302,12 @@ function B1WorksWheel({
       stageEl.removeEventListener("pointerup", onPointerUp);
       stageEl.removeEventListener("pointercancel", onPointerCancel);
       stageEl.removeEventListener("keydown", onKeyDown);
+      if (scrollDriven) {
+        window.removeEventListener("scroll", syncFromScroll);
+        window.removeEventListener("resize", syncFromScroll);
+      }
     };
-  }, [clickToExpand, items, reducedMotion]);
+  }, [clickToExpand, items, reducedMotion, scrollDriven]);
 
   const last = Math.max(items.length - 1, 0);
   if (reducedMotion) {
@@ -395,6 +419,7 @@ function B1WorksWheel({
               role="option"
               aria-selected={idx === active}
               onClick={() => {
+                if (scrollDriven) return;
                 if (engineRef.current.dragDelta > 6) return;
                 if (clickToExpand) {
                   if (
@@ -413,7 +438,9 @@ function B1WorksWheel({
                   engineRef.current.to(idx + 1);
                 }
               }}
-              className="group absolute cursor-pointer pointer-events-auto [backface-visibility:hidden]"
+              className={`group absolute pointer-events-auto [backface-visibility:hidden] ${
+                scrollDriven ? "cursor-default" : "cursor-pointer"
+              }`}
               style={{
                 transformStyle: "preserve-3d",
                 willChange: "transform, opacity",
@@ -446,14 +473,18 @@ function B1WorksWheel({
 
       <div
         ref={labelRef}
-        className="pointer-events-none absolute inset-0 grid place-items-center tracking-tight font-black uppercase text-center text-neutral-900 select-none z-10 transition-opacity duration-300"
+        className={`pointer-events-none absolute inset-0 grid place-items-center tracking-tight font-black uppercase text-center text-neutral-900 select-none z-10 transition-opacity duration-300 ${
+          scrollDriven ? "opacity-0" : ""
+        }`}
       >
         {label}
       </div>
 
       <div
         ref={titleRef}
-        className="pointer-events-none absolute top-1/2 left-[5%] md:left-[7%] -translate-y-1/2 tracking-tight font-black uppercase text-neutral-900 opacity-0 select-none z-10 max-w-[38%] leading-[1.05]"
+        className={`pointer-events-none absolute top-1/2 left-[5%] md:left-[7%] -translate-y-1/2 tracking-tight font-black uppercase text-neutral-900 select-none z-10 max-w-[38%] leading-[1.05] ${
+          scrollDriven ? "opacity-100" : "opacity-0"
+        }`}
       >
         {currentItem?.title || ""}
       </div>
@@ -464,6 +495,7 @@ function B1WorksWheel({
             <button
               type="button"
               onClick={() => engineRef.current.to(idx + 1)}
+              disabled={scrollDriven}
               className={`cursor-pointer transition-all duration-200 text-[11px] md:text-xs tracking-wider outline-none block ml-auto ${
                 idx === active
                   ? "text-neutral-900 font-bold scale-105 underline decoration-2 underline-offset-4"

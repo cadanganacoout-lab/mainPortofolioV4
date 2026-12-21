@@ -131,7 +131,108 @@ function ReelDigits({ value }) {
   );
 }
 
-function B1FlexCarousel({ items, onSelect, reducedMotion }) {
+function B1ScrollDrivenFallback({ items }) {
+  const containerRef = useRef(null);
+  const trackRef = useRef(null);
+  const activeIndexRef = useRef(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const track = trackRef.current;
+    const section = container?.closest("#b1-projects");
+    if (!container || !track || !section) return undefined;
+
+    let frameId = 0;
+    const updatePosition = () => {
+      frameId = 0;
+      const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+      const progress = Math.max(
+        0,
+        Math.min(1, -section.getBoundingClientRect().top / travel),
+      );
+      const maxOffset = Math.max(
+        0,
+        track.scrollWidth - container.clientWidth,
+      );
+      track.style.transform = `translate3d(${-maxOffset * progress}px, 0, 0)`;
+      const nextActiveIndex = Math.round(progress * (items.length - 1));
+      if (nextActiveIndex !== activeIndexRef.current) {
+        activeIndexRef.current = nextActiveIndex;
+        setActiveIndex(nextActiveIndex);
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(updatePosition);
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+    resizeObserver.observe(container);
+    resizeObserver.observe(track);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    scheduleUpdate();
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="flex-carousel b1-projects-scroll-fallback"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured projects"
+      style={{
+        "--flex-carousel-half": "28%",
+        "--b1-project-card-width": "min(74.67dvh, calc(100vw - 2rem))",
+      }}
+    >
+      <div ref={trackRef} className="b1-projects-scroll-track">
+        {items.map((item) => (
+          <div key={item.id || item.title} className="b1-project-slide">
+            <img src={item.src} alt={item.alt || item.title} />
+          </div>
+        ))}
+      </div>
+      {items[activeIndex] && (
+        <div className="flex-carousel__caption" aria-hidden="true">
+          <span key={activeIndex} className="flex-carousel__title">
+            {items[activeIndex].title}
+            {items[activeIndex].subtitle && (
+              <span className="flex-carousel__subtitle">
+                {items[activeIndex].subtitle}
+              </span>
+            )}
+          </span>
+          <span className="flex-carousel__count">
+            <ReelDigits value={activeIndex + 1} />
+            <span className="flex-carousel__slash">/</span>
+            <span>{String(items.length).padStart(2, "0")}</span>
+          </span>
+        </div>
+      )}
+      <div className="flex-carousel__live" aria-live="polite" aria-atomic="true">
+        {items[activeIndex]
+          ? `${items[activeIndex].title}, ${activeIndex + 1} of ${items.length}`
+          : ""}
+      </div>
+    </div>
+  );
+}
+
+function B1FlexCarousel({
+  items,
+  onSelect,
+  reducedMotion,
+  scrollDriven = false,
+}) {
   const containerRef = useRef(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
@@ -236,6 +337,9 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
     let activeIdx = 0;
     let lastSpeedEnergy = 0;
     let instances = [];
+    const scrollSection = scrollDriven
+      ? container.closest("#b1-projects")
+      : null;
 
     const pointer = {
       down: false,
@@ -294,7 +398,11 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
       let best = 0;
       let bestDist = Infinity;
       for (let i = 0; i < m.centers.length; i++) {
-        const d = Math.abs(wrapOffset(m.centers[i] - at, m.loop));
+        const d = Math.abs(
+          scrollDriven
+            ? m.centers[i] - at
+            : wrapOffset(m.centers[i] - at, m.loop),
+        );
         if (d < bestDist) {
           bestDist = d;
           best = i;
@@ -340,6 +448,20 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
+      if (scrollSection && m.centers.length > 1) {
+        const travel = Math.max(
+          1,
+          scrollSection.offsetHeight - window.innerHeight,
+        );
+        const progress = Math.max(
+          0,
+          Math.min(1, -scrollSection.getBoundingClientRect().top / travel),
+        );
+        goal =
+          m.centers[0] +
+          (m.centers[m.centers.length - 1] - m.centers[0]) * progress;
+      }
+
       if (!pointer.dragging) {
         const stiffness = 58;
         const damping = 2 * Math.sqrt(stiffness);
@@ -383,9 +505,12 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
       const scale = 1 - 0.14 * lastSpeedEnergy;
       for (let i = 0; i < slots.length; i++) {
         const w = m.widths[i];
-        const baseRel = wrapOffset(m.centers[i] - pos, m.loop);
-        for (let k = -2; k <= 2; k++) {
-          const rel = baseRel + k * m.loop;
+        const baseRel = scrollDriven
+          ? m.centers[i] - pos
+          : wrapOffset(m.centers[i] - pos, m.loop);
+        const copies = scrollDriven ? [0] : [-2, -1, 0, 1, 2];
+        for (const k of copies) {
+          const rel = scrollDriven ? baseRel : baseRel + k * m.loop;
           const x = width / 2 + rel;
           const cw = w * scale;
           if (x + cw / 2 < -40 || x - cw / 2 > width + 40) continue;
@@ -431,7 +556,7 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
     const localY = (e) => e.clientY - container.getBoundingClientRect().top;
 
     const onPointerDown = (e) => {
-      if (e.button > 0) return;
+      if (scrollDriven || e.button > 0) return;
       pointer.down = true;
       pointer.dragging = false;
       pointer.id = e.pointerId;
@@ -506,6 +631,7 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
 
     let wheelTimer = 0;
     const onWheel = (e) => {
+      if (scrollDriven) return;
       if (e.ctrlKey) return;
       if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       const delta = e.shiftKey ? e.deltaY : e.deltaX;
@@ -519,6 +645,7 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
     };
 
     const onKeyDown = (e) => {
+      if (scrollDriven) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         stepCard(1);
@@ -572,6 +699,10 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
   }, [items, reducedMotion]);
 
   if (reducedMotion || webglFailed) {
+    if (scrollDriven && !reducedMotion) {
+      return <B1ScrollDrivenFallback items={items} />;
+    }
+
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-6">
         {items.map((item, index) => (
@@ -606,6 +737,7 @@ function B1FlexCarousel({ items, onSelect, reducedMotion }) {
     <div
       ref={containerRef}
       className="flex-carousel"
+      data-scroll-driven={scrollDriven ? "true" : undefined}
       style={{ "--flex-carousel-half": "28%" }}
       role="region"
       aria-roledescription="carousel"

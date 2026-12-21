@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { navItems } from "../../data/portfolio";
 import { useMusicPlayer } from "../../context/MusicPlayerContext";
 import { useActiveSection } from "../../hooks/useActiveSection";
+import ExperienceToggle from "../experience/ExperienceToggle";
 import BrandLogo from "../shared/BrandLogo";
 
 const sectionIdsByPath = {
@@ -35,7 +36,12 @@ function getCurrentNavigationState(item, pathname, activeSection) {
   return undefined;
 }
 
-function SiteHeader({ showSidebar = true }) {
+function SiteHeader({
+  showSidebar = true,
+  onToggleExperience,
+  experienceEnabled = false,
+  isExperienceTransitioning = false,
+}) {
   const { pathname } = useLocation();
   const sectionIds = sectionIdsByPath[pathname] ?? sectionIdsByPath["/"];
   const visibleNavItems =
@@ -266,6 +272,14 @@ function SiteHeader({ showSidebar = true }) {
           </div>
 
           <div className="header-controls">
+            {onToggleExperience && (
+              <ExperienceToggle
+                enabled={experienceEnabled}
+                onToggle={onToggleExperience}
+                disabled={isExperienceTransitioning}
+                className="experience-toggle-a1-header"
+              />
+            )}
             <button
               type="button"
               onClick={toggleTheme}

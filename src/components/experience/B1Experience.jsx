@@ -14,20 +14,20 @@ import B1Hero from "./b1/B1Hero";
 import B1ScrollExpandAbout from "./b1/B1ScrollExpandAbout";
 import B1ExperienceTimeline from "./b1/B1ExperienceTimeline";
 import B1FlexCarousel from "./b1/B1FlexCarousel";
+import B1LayeredSection from "./b1/B1LayeredSection";
 import B1WorksWheel from "./b1/B1WorksWheel";
 import {
   buildB1CertificateItems,
   buildB1ProjectItems,
 } from "./b1/projectCards";
 
-const B1_SNAP_SECTIONS_SELECTOR = "#b1-projects, #b1-milestones, #contact";
-const B1_SNAP_AREAS_SELECTOR = ".b1-experience main";
 const B1_FOOTER_LINKS = [
   { id: "b1-top", label: "Home" },
   { id: "b1-about-scene", label: "About me" },
   { id: "b1-journey", label: "Journey" },
   { id: "b1-projects", label: "Projects" },
   { id: "b1-milestones", label: "Milestones" },
+  { id: "b1-approach", label: "Approach" },
   { id: "b1-skills", label: "Skills" },
 ];
 
@@ -121,22 +121,36 @@ function B1ProjectsSection({ reducedMotion }) {
     <section
       id="b1-projects"
       aria-labelledby="b1-projects-title"
-      className="h-[100dvh] min-h-[560px] bg-[#E9E8E3] text-[#121212] relative overflow-hidden"
+      className={`relative bg-[#E9E8E3] text-[#121212] ${
+        reducedMotion ? "h-auto" : "h-[480dvh]"
+      }`}
     >
-      <header className="absolute z-30 top-0 left-0 w-full px-6 md:px-14 py-6 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">
-            Selected work
-          </p>
-          <h2
-            id="b1-projects-title"
-            className="text-2xl md:text-4xl font-black uppercase tracking-tight"
-          >
-            Projects
-          </h2>
-        </div>
-      </header>
-      <B1FlexCarousel items={items} reducedMotion={reducedMotion} />
+      <div
+        className={`relative ${
+          reducedMotion
+            ? "min-h-[100dvh]"
+            : "sticky top-0 h-[100dvh] min-h-[560px] overflow-hidden"
+        }`}
+      >
+        <header className="absolute z-30 top-0 left-0 w-full px-6 md:px-14 py-6 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">
+              Selected work
+            </p>
+            <h2
+              id="b1-projects-title"
+              className="text-3xl md:text-5xl font-black uppercase tracking-tight"
+            >
+              Projects
+            </h2>
+          </div>
+        </header>
+        <B1FlexCarousel
+          items={items}
+          reducedMotion={reducedMotion}
+          scrollDriven={!reducedMotion}
+        />
+      </div>
     </section>
   );
 }
@@ -148,14 +162,27 @@ function B1MilestonesSection({ reducedMotion }) {
     <section
       id="b1-milestones"
       aria-label="Certificates and milestones"
-      className="h-[100dvh] min-h-[560px] bg-[#F5F5F2] text-[#121212] overflow-hidden"
+      data-scroll-driven={!reducedMotion ? "" : undefined}
+      style={!reducedMotion ? { height: `${items.length * 100}dvh` } : undefined}
+      className={`relative bg-[#F5F5F2] text-[#121212] ${
+        reducedMotion ? "min-h-[100dvh]" : ""
+      }`}
     >
-      <B1WorksWheel
-        items={items}
-        label="Milestones"
-        reducedMotion={reducedMotion}
-        clickToExpand
-      />
+      <div
+        className={`relative ${
+          reducedMotion
+            ? "min-h-[100dvh]"
+            : "sticky top-0 h-[100dvh] min-h-[560px] overflow-hidden"
+        }`}
+      >
+        <B1WorksWheel
+          items={items}
+          label="Milestones"
+          reducedMotion={reducedMotion}
+          clickToExpand
+          scrollDriven={!reducedMotion}
+        />
+      </div>
     </section>
   );
 }
@@ -266,7 +293,12 @@ function B1Footer({ reducedMotion }) {
   );
 }
 
-function B1Experience({ isRevealed = false, focusOnReady = false }) {
+function B1Experience({
+  isRevealed = false,
+  focusOnReady = false,
+  onToggleExperience,
+  isTransitioning = false,
+}) {
   const rootRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -274,62 +306,6 @@ function B1Experience({ isRevealed = false, focusOnReady = false }) {
     if (!focusOnReady) return;
     rootRef.current?.focus({ preventScroll: true });
   }, [focusOnReady]);
-
-  useEffect(() => {
-    if (prefersReducedMotion) return undefined;
-
-    let isNavigating = false;
-    let navigationTimeoutId;
-
-    const handleWheel = (event) => {
-      if (
-        event.ctrlKey ||
-        event.shiftKey ||
-        Math.abs(event.deltaY) < 2 ||
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ) {
-        return;
-      }
-
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (!target.closest(B1_SNAP_AREAS_SELECTOR)) return;
-      if (target.closest("input, textarea, select, [contenteditable='true']")) {
-        return;
-      }
-
-      if (isNavigating) {
-        event.preventDefault();
-        return;
-      }
-
-      const sections = [
-        ...document.querySelectorAll(B1_SNAP_SECTIONS_SELECTOR),
-      ];
-      const viewportCenter = window.innerHeight / 2;
-      const currentIndex = sections.findIndex((section) => {
-        const bounds = section.getBoundingClientRect();
-        return bounds.top <= viewportCenter && bounds.bottom > viewportCenter;
-      });
-      if (currentIndex < 0) return;
-
-      const nextSection = sections[currentIndex + Math.sign(event.deltaY)];
-      if (!nextSection) return;
-
-      event.preventDefault();
-      isNavigating = true;
-      nextSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      navigationTimeoutId = window.setTimeout(() => {
-        isNavigating = false;
-      }, 750);
-    };
-
-    window.addEventListener("wheel", handleWheel, { passive: false });
-    return () => {
-      window.removeEventListener("wheel", handleWheel);
-      window.clearTimeout(navigationTimeoutId);
-    };
-  }, [prefersReducedMotion]);
 
   const openContact = () => {
     scrollToB1Section("contact", prefersReducedMotion);
@@ -345,6 +321,8 @@ function B1Experience({ isRevealed = false, focusOnReady = false }) {
       <B1Header
         reducedMotion={prefersReducedMotion}
         onOpenContact={openContact}
+        onToggleExperience={onToggleExperience}
+        isTransitioning={isTransitioning}
       />
       <main>
         <B1Hero
@@ -357,11 +335,15 @@ function B1Experience({ isRevealed = false, focusOnReady = false }) {
           onOpenContact={openContact}
         />
         <B1ExperienceTimeline reducedMotion={prefersReducedMotion} />
-        <B1SkillsSection reducedMotion={prefersReducedMotion} />
-        <div className="flex flex-col gap-4 bg-[#F5F5F2] md:gap-6">
+        <div className="b1-color-transition" aria-hidden="true" />
+        <div className="flex flex-col bg-[#F5F5F2]">
           <B1ProjectsSection reducedMotion={prefersReducedMotion} />
+          <div className="b1-milestone-transition" aria-hidden="true" />
           <B1MilestonesSection reducedMotion={prefersReducedMotion} />
         </div>
+        <div className="b1-approach-transition" aria-hidden="true" />
+        <B1LayeredSection reducedMotion={prefersReducedMotion} />
+        <B1SkillsSection reducedMotion={prefersReducedMotion} />
         <ContactSection variant="b1" showFooterBar={false} />
       </main>
       <B1Footer reducedMotion={prefersReducedMotion} />

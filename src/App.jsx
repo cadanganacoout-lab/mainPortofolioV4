@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AboutTeaserSection from "./components/sections/AboutTeaserSection";
 import ContactSection from "./components/sections/ContactSection";
 import HeroSection from "./components/sections/HeroSection";
@@ -10,14 +10,7 @@ import { useReducedMotion } from "framer-motion";
 import { useLandingSectionScroll } from "./hooks/useLandingSectionScroll";
 import { useScrollReveal } from "./hooks/useScrollReveal";
 
-const transitionDurations = {
-  cover: 420,
-  loading: 1540,
-  blackout: 260,
-  reveal: 900,
-};
-
-function A1Experience({ onEnterB1, isTransitioning }) {
+function A1Experience({ onToggleExperience, isTransitioning }) {
   useLandingSectionScroll();
   useScrollReveal();
 
@@ -31,17 +24,18 @@ function A1Experience({ onEnterB1, isTransitioning }) {
 
   return (
     <div className="portfolio-page landing-page">
-      <SiteHeader />
+      <SiteHeader
+        onToggleExperience={onToggleExperience}
+        experienceEnabled={false}
+        isExperienceTransitioning={isTransitioning}
+      />
 
       <main id="main-content" className="landing-main" tabIndex="-1">
         <HeroSection />
         <AboutTeaserSection />
         <ProjectsTeaserSection />
       </main>
-      <ContactSection
-        onEnterB1={onEnterB1}
-        isTransitioning={isTransitioning}
-      />
+      <ContactSection />
     </div>
   );
 }
@@ -49,22 +43,35 @@ function A1Experience({ onEnterB1, isTransitioning }) {
 function App() {
   const [experience, setExperience] = useState("a1");
   const [transitionPhase, setTransitionPhase] = useState("idle");
+  const targetExperienceRef = useRef("b1");
   const prefersReducedMotion = useReducedMotion();
   const isTransitioning =
-    transitionPhase !== "idle" && transitionPhase !== "complete";
+    transitionPhase === "cover" || transitionPhase === "reveal";
 
-  const enterB1 = useCallback(() => {
-    if (experience !== "a1" || transitionPhase !== "idle") return;
+  const toggleExperience = useCallback(() => {
+    if (isTransitioning) return;
 
+    const nextExperience = experience === "a1" ? "b1" : "a1";
+    targetExperienceRef.current = nextExperience;
     if (prefersReducedMotion) {
       window.scrollTo({ top: 0, behavior: "auto" });
-      setExperience("b1");
+      setExperience(nextExperience);
       setTransitionPhase("complete");
       return;
     }
 
     setTransitionPhase("cover");
-  }, [experience, prefersReducedMotion, transitionPhase]);
+  }, [experience, isTransitioning, prefersReducedMotion]);
+
+  const handleCovered = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setExperience(targetExperienceRef.current);
+    setTransitionPhase("reveal");
+  }, []);
+
+  const handleTransitionComplete = useCallback(() => {
+    setTransitionPhase("complete");
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle(
@@ -80,26 +87,6 @@ function App() {
   }, [isTransitioning]);
 
   useEffect(() => {
-    if (!isTransitioning || prefersReducedMotion) return undefined;
-
-    const timerId = window.setTimeout(() => {
-      if (transitionPhase === "cover") {
-        window.scrollTo({ top: 0, behavior: "auto" });
-        setExperience("b1");
-        setTransitionPhase("loading");
-      } else if (transitionPhase === "loading") {
-        setTransitionPhase("blackout");
-      } else if (transitionPhase === "blackout") {
-        setTransitionPhase("reveal");
-      } else if (transitionPhase === "reveal") {
-        setTransitionPhase("complete");
-      }
-    }, transitionDurations[transitionPhase]);
-
-    return () => window.clearTimeout(timerId);
-  }, [isTransitioning, prefersReducedMotion, transitionPhase]);
-
-  useEffect(() => {
     if (
       !prefersReducedMotion ||
       transitionPhase === "idle" ||
@@ -108,9 +95,14 @@ function App() {
       return;
     }
 
-    setExperience("b1");
+    setExperience(targetExperienceRef.current);
     setTransitionPhase("complete");
   }, [prefersReducedMotion, transitionPhase]);
+
+  useEffect(() => {
+    if (experience !== "a1" || transitionPhase !== "complete") return;
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, [experience, transitionPhase]);
 
   return (
     <>
@@ -121,17 +113,23 @@ function App() {
       >
         {experience === "a1" ? (
           <A1Experience
-            onEnterB1={enterB1}
+            onToggleExperience={toggleExperience}
             isTransitioning={isTransitioning}
           />
         ) : (
           <B1Experience
+            onToggleExperience={toggleExperience}
+            isTransitioning={isTransitioning}
             isRevealed={transitionPhase === "complete"}
             focusOnReady={transitionPhase === "complete"}
           />
         )}
       </div>
-      <ExperienceTransition phase={transitionPhase} />
+      <ExperienceTransition
+        phase={transitionPhase}
+        onCovered={handleCovered}
+        onComplete={handleTransitionComplete}
+      />
     </>
   );
 }

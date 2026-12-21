@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { socialLinks } from "../../../data/portfolio";
+import ExperienceToggle from "../ExperienceToggle";
 
 const NAV_LINKS = [
   { id: "b1-top", label: "HOME" },
@@ -8,6 +9,7 @@ const NAV_LINKS = [
   { id: "b1-journey", label: "JOURNEY" },
   { id: "b1-projects", label: "PROJECTS" },
   { id: "b1-milestones", label: "MILESTONES" },
+  { id: "b1-approach", label: "APPROACH" },
   { id: "b1-skills", label: "SKILLS" },
 ];
 
@@ -18,7 +20,12 @@ export function scrollToB1Section(id, reducedMotion) {
   });
 }
 
-function B1Header({ reducedMotion, onOpenContact }) {
+function B1Header({
+  reducedMotion,
+  onOpenContact,
+  onToggleExperience,
+  isTransitioning,
+}) {
   const [activeId, setActiveId] = useState("b1-top");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -101,6 +108,12 @@ function B1Header({ reducedMotion, onOpenContact }) {
         </nav>
 
         <div className="flex items-center gap-1.5 md:gap-2 p-1.5 bg-white/95 border border-[#E2E2E2] rounded-full shadow-sm">
+          <ExperienceToggle
+            enabled
+            onToggle={onToggleExperience}
+            disabled={isTransitioning}
+            className="experience-toggle-b1-header"
+          />
           {socialLinks.map(({ label, href, icon: Icon }) => (
             <a
               key={label}
@@ -168,6 +181,15 @@ function B1Header({ reducedMotion, onOpenContact }) {
                   {label}
                 </a>
               ))}
+              <ExperienceToggle
+                enabled
+                onToggle={() => {
+                  setDrawerOpen(false);
+                  onToggleExperience?.();
+                }}
+                disabled={isTransitioning}
+                className="experience-toggle-b1-menu"
+              />
               <button
                 type="button"
                 onClick={() => {

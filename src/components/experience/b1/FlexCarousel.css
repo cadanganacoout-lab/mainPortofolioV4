@@ -23,6 +23,42 @@
   cursor: grabbing;
 }
 
+.flex-carousel[data-scroll-driven='true'] {
+  cursor: default;
+}
+
+.b1-projects-scroll-fallback {
+  cursor: default;
+  touch-action: pan-y;
+}
+
+.b1-projects-scroll-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  align-items: center;
+  gap: 14px;
+  padding-inline: max(
+    0px,
+    calc((100% - var(--b1-project-card-width)) / 2)
+  );
+  will-change: transform;
+}
+
+.b1-project-slide {
+  flex: 0 0 var(--b1-project-card-width);
+  width: var(--b1-project-card-width);
+  margin: 0;
+}
+
+.b1-project-slide img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #e9e8e3;
+}
+
 .flex-carousel:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(128, 128, 140, 0.55);
 }
